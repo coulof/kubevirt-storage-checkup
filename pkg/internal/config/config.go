@@ -42,6 +42,7 @@ const (
 	SkipTeardownParamName          = "skipTeardown"
 	PlatformParamName              = "platform"
 	GoldenImagesNamespaceParamName = "goldenImagesNamespace"
+	SkipTPMParamName               = "skipTPM"
 )
 
 // SkipTeardownMode defines the possible modes for skipping teardown.
@@ -62,6 +63,7 @@ var (
 	ErrInvalidVMITimeout       = errors.New("invalid VMI timeout")
 	ErrInvalidNumOfVMs         = errors.New("invalid number of VMIs")
 	ErrInvalidSkipTeardownMode = errors.New("invalid skip teardown mode")
+	ErrInvalidSkipTPM          = errors.New("invalid skipTPM value")
 )
 
 type Config struct {
@@ -78,6 +80,10 @@ type Config struct {
 
 	// Golden images namespace (optional for OpenShift, required for vanilla-k8s)
 	GoldenImagesNamespace string
+
+	// SkipTPM skips adding persistent TPM to test VMs (default: false)
+	// Set to true if cluster lacks vmStateStorageClass configuration
+	SkipTPM bool
 }
 
 func New(baseConfig kconfig.Config) (Config, error) {
@@ -118,6 +124,15 @@ func setOptionalParams(baseConfig kconfig.Config, newConfig Config) (Config, err
 	// Read golden images namespace (optional)
 	if goldenImagesNS, exists := baseConfig.Params[GoldenImagesNamespaceParamName]; exists {
 		newConfig.GoldenImagesNamespace = goldenImagesNS
+	}
+
+	// Read skipTPM (optional, default false)
+	if rawVal, exists := baseConfig.Params[SkipTPMParamName]; exists && rawVal != "" {
+		skipTPM, err := strconv.ParseBool(rawVal)
+		if err != nil {
+			return Config{}, ErrInvalidSkipTPM
+		}
+		newConfig.SkipTPM = skipTPM
 	}
 
 	return newConfig, nil

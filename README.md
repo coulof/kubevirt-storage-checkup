@@ -36,6 +36,7 @@ Cluster admin should create the following cluster-reader permissions for dedicat
 |spec.param.vmiTimeout|Optional timeout for VMI operations|False|Default is 3m|
 |spec.param.numOfVMs|Optional number of concurrent VMs to boot|False|Default is 10|
 |spec.param.skipTeardown|Controls whether the teardown steps should be skipped after checkup completion|False|Available modes: `always`, `onfailure`, `never`. Default is `never`|
+|spec.param.skipTPM|Skip adding persistent TPM to test VMs|False|Default is `false`. Set to `true` if cluster lacks `vmStateStorageClass` configuration|
 
 
 ### Example
