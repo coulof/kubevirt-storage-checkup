@@ -61,6 +61,10 @@ func newVMUnderTest(name string, pvc *corev1.PersistentVolumeClaim, snap *snapsh
 		vmi.WithOwnerReference(checkupConfig.PodName, checkupConfig.PodUID),
 	}
 
+	if !checkupConfig.SkipTPM {
+		optionsToApply = append(optionsToApply, vmi.WithTPM())
+	}
+
 	if addBlankDataVolume {
 		blankDvName := fmt.Sprintf("%s-blank", dvName)
 		dvOpts := []vmi.DataVolumeOption{vmi.WithDataVolumeBlankSource()}

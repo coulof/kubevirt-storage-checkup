@@ -140,6 +140,57 @@ func TestNewConfigMapOptionalParams(t *testing.T) {
 	assert.Equal(t, duration, cfg.VMITimeout)
 }
 
+func TestNewConfigSkipTPMTrue(t *testing.T) {
+	cm := newConfigMap()
+	cm.Data[types.ParamNameKeyPrefix+config.SkipTPMParamName] = "true"
+
+	fakeClient := fake.NewSimpleClientset(cm)
+	baseConfig, err := config.ReadWithDefaults(fakeClient, testNamespace, testEnv)
+	assert.NoError(t, err)
+
+	cfg, err := config.New(baseConfig)
+	assert.NoError(t, err)
+	assert.True(t, cfg.SkipTPM)
+}
+
+func TestNewConfigSkipTPMFalse(t *testing.T) {
+	cm := newConfigMap()
+	cm.Data[types.ParamNameKeyPrefix+config.SkipTPMParamName] = "false"
+
+	fakeClient := fake.NewSimpleClientset(cm)
+	baseConfig, err := config.ReadWithDefaults(fakeClient, testNamespace, testEnv)
+	assert.NoError(t, err)
+
+	cfg, err := config.New(baseConfig)
+	assert.NoError(t, err)
+	assert.False(t, cfg.SkipTPM)
+}
+
+func TestNewConfigSkipTPMDefault(t *testing.T) {
+	cm := newConfigMap()
+	// No skipTPM param set - should default to false
+
+	fakeClient := fake.NewSimpleClientset(cm)
+	baseConfig, err := config.ReadWithDefaults(fakeClient, testNamespace, testEnv)
+	assert.NoError(t, err)
+
+	cfg, err := config.New(baseConfig)
+	assert.NoError(t, err)
+	assert.False(t, cfg.SkipTPM)
+}
+
+func TestNewConfigSkipTPMInvalid(t *testing.T) {
+	cm := newConfigMap()
+	cm.Data[types.ParamNameKeyPrefix+config.SkipTPMParamName] = "invalid"
+
+	fakeClient := fake.NewSimpleClientset(cm)
+	baseConfig, err := config.ReadWithDefaults(fakeClient, testNamespace, testEnv)
+	assert.NoError(t, err)
+
+	_, err = config.New(baseConfig)
+	assert.ErrorIs(t, err, config.ErrInvalidSkipTPM)
+}
+
 func newConfigMap() *corev1.ConfigMap {
 	return &corev1.ConfigMap{
 		ObjectMeta: metav1.ObjectMeta{
