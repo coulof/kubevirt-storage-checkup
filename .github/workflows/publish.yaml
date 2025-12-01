@@ -15,6 +15,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       CONTAINER_ENGINE: podman
+      CHECKUP_IMAGE_NAME: quay.io/${{github.repository}}
       CHECKUP_IMAGE_TAG: ${{github.ref_name}}
     steps:
       - name: Check out code
